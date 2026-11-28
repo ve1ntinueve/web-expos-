@@ -59,9 +59,16 @@ export async function callOnOffice(actions: OnOfficeAction[]) {
   }
 
   const json = await res.json();
-  const status = json?.status;
-  if (status?.code && status.code >= 300) {
-    throw new Error(`onOffice API Fehler: ${JSON.stringify(status)}`);
+
+  // Per-action errors sit inside response.results[n].status – the top-level
+  // wrapper has no status field in the onOffice API.
+  const results: Array<{ status?: { code?: number; message?: string } }> =
+    json?.response?.results ?? [];
+  for (const result of results) {
+    const code = result?.status?.code ?? 200;
+    if (code >= 300) {
+      throw new Error(`onOffice API Aktionsfehler (${code}): ${result?.status?.message ?? ""}`);
+    }
   }
 
   return json;
@@ -102,7 +109,7 @@ export async function fetchEstate(estateId: string) {
       parameters: {
         data: ESTATE_FIELDS,
         filterid: 0,
-        filter: { estate_id: [{ op: "=", val: estateId }] },
+        filter: { Id: [{ op: "=", val: estateId }] },
       },
     },
   ]);

@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { fetchEstate, fetchEstateImages, createActivity } from "@/lib/onoffice";
 import ExposeMap from "@/components/ExposeMap";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 async function logView(token: string, estateId: string, addressId: string) {
   await supabase.from("expose_views").insert({ token });
